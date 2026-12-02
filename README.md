@@ -14,18 +14,31 @@ Fast, native screenshot and screen recording tool for KDE Plasma, inspired by Sh
 
 ## Install
 
-[Releases](https://github.com/almeidx/blink/releases) have packages for Arch Linux and Fedora 44 and 45:
+On Arch Linux and Fedora, Blink comes from a package repository and updates with the rest of the system.
 
 ```sh
-sudo pacman -U blink-capture-*-x86_64.pkg.tar.zst                 # Arch
-sudo dnf install ./blink-capture-*.fc$(rpm -E %fedora).x86_64.rpm # Fedora
+# Arch
+curl -fsSL https://pkgs.almeidx.dev/key.asc | sudo pacman-key --add -
+sudo pacman-key --lsign-key E24E5216F8F7623055A806469D332CA71800DFB8
+printf '\n[almeidx]\nServer = https://pkgs.almeidx.dev/arch/$arch\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Sy blink-capture
 ```
 
-On Fedora, GPU encoding needs the
-[RPM Fusion hardware codecs](https://rpmfusion.org/Howto/Multimedia#Hardware_Accelerated_Codec).
+```sh
+# Fedora
+sudo tee /etc/yum.repos.d/almeidx.repo << 'EOF'
+[almeidx]
+name=almeidx
+baseurl=https://pkgs.almeidx.dev/fedora/$releasever/$basearch
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://pkgs.almeidx.dev/key.asc
+EOF
+sudo dnf install blink-capture
+```
 
-Each Fedora package only works on the release it was built for. Before upgrading Fedora, run
-`sudo dnf remove blink-capture`, then install the package for the new release.
+The Fedora packages are for Fedora 44 and 45. GPU encoding there needs the
+[RPM Fusion hardware codecs](https://rpmfusion.org/Howto/Multimedia#Hardware_Accelerated_Codec).
 
 ## Usage
 
