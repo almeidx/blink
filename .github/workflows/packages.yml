@@ -49,7 +49,7 @@ jobs:
     name: Fedora ${{ matrix.fedora }}
     strategy:
       matrix:
-        fedora: [44, 45]
+        fedora: [45]
     runs-on: ubuntu-latest
     container: fedora:${{ matrix.fedora }}
     steps:

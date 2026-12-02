@@ -37,7 +37,7 @@ EOF
 sudo dnf install blink-capture
 ```
 
-The Fedora packages are for Fedora 44 and 45. GPU encoding there needs the
+The Fedora package is for Fedora 45. GPU encoding there needs the
 [RPM Fusion hardware codecs](https://rpmfusion.org/Howto/Multimedia#Hardware_Accelerated_Codec).
 
 ## Usage
