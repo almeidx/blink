@@ -5,6 +5,8 @@ Fast, native screenshot and screen recording tool for KDE Plasma, inspired by Sh
 ## Features
 
 - **Region capture**: freezes the screens; drag an area or click a window.
+- **Annotations**: draw rectangles, arrows, freehand lines and numbered steps on the frozen screens, in a choice of
+  colours, before picking the area.
 - **Window** and **full screen** capture.
 - **Screen recording** of a region or window to MP4, with system audio and microphone, GPU-accelerated where available.
 - **Clipboard**: every capture is copied, ready to paste.
@@ -51,6 +53,21 @@ Blink lives in the system tray. Shortcuts can be changed in System Settings > Ke
 | `Shift+Print`  | Capture the full screen   |
 | `Meta+Print`   | Capture the active window |
 | `Meta+Shift+R` | Start or stop recording   |
+
+During a region capture, the toolbar at the top switches between selecting and drawing, undoes the last drawing and
+picks the colour. Right click a drawing to remove it.
+
+| Key       | Action                                                    |
+| --------- | --------------------------------------------------------- |
+| `S`       | Select the area to capture                                |
+| `R`       | Draw rectangles                                           |
+| `A`       | Draw arrows                                               |
+| `F`       | Draw freehand                                             |
+| `N`       | Add numbered steps: each click places the next number     |
+| `1` – `6` | Pick the colour                                           |
+| `Ctrl+Z`  | Undo the last drawing                                     |
+| `Enter`   | Capture what is highlighted, or the screen while drawing  |
+| `Esc`     | Cancel                                                    |
 
 ## Build from source
 
