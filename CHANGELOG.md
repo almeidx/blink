@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-12-07
+
+- feat: annotate screenshots during region capture
+- docs: skip the package repository on a Fedora release without packages yet
+- ci: remove the manual package repository publish
+- build: drop the Fedora 44 package
+- build: publish the packages to a signed package repository
+
 ## [1.0.2] - 2026-11-15
 
 - build: ship a Fedora package per release
