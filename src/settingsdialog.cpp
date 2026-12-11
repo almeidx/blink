@@ -10,8 +10,10 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
+#include <QFont>
 #include <QFormLayout>
 #include <QGroupBox>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QKeySequence>
@@ -151,6 +153,7 @@ SettingsDialog::SettingsDialog(const Settings &settings, const QList<QAction *> 
     tabs->addTab(createRecordingTab(settings), QIcon::fromTheme(u"media-record"_s), tr("Recording"));
     tabs->addTab(createUploadTab(settings), QIcon::fromTheme(u"cloud-upload"_s), tr("Upload"));
     tabs->addTab(createShortcutsTab(shortcuts), QIcon::fromTheme(u"configure-shortcuts"_s), tr("Shortcuts"));
+    tabs->addTab(createAboutTab(), QIcon::fromTheme(u"help-about"_s), tr("About"));
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Apply | QDialogButtonBox::Cancel);
     ok_ = buttons->button(QDialogButtonBox::Ok);
@@ -379,6 +382,29 @@ QWidget *SettingsDialog::createShortcutsTab(const QList<QAction *> &shortcuts)
     auto *change = new QPushButton(QIcon::fromTheme(u"preferences-desktop-keyboard-shortcut"_s), tr("Change in System Settings…"));
     connect(change, &QPushButton::clicked, this, [component = shortcutComponent(shortcuts)] { openShortcutSettings(component); });
     form->addRow(QString(), change);
+    return page;
+}
+
+QWidget *SettingsDialog::createAboutTab()
+{
+    auto *icon = new QLabel;
+    icon->setPixmap(QGuiApplication::windowIcon().pixmap(QSize(64, 64), devicePixelRatio()));
+    auto *name = new QLabel(QGuiApplication::applicationDisplayName());
+    QFont font = name->font();
+    font.setBold(true);
+    font.setPointSizeF(font.pointSizeF() * 1.4);
+    name->setFont(font);
+    auto *version = new QLabel(tr("Version %1").arg(QCoreApplication::applicationVersion()));
+    version->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    auto *website = new QLabel(u"<a href=\"https://github.com/almeidx/blink\">github.com/almeidx/blink</a>"_s);
+    website->setOpenExternalLinks(true);
+
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    layout->addStretch();
+    for (QLabel *label : {icon, name, version, website})
+        layout->addWidget(label, 0, Qt::AlignHCenter);
+    layout->addStretch();
     return page;
 }
 
