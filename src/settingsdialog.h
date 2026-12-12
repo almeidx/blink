@@ -50,6 +50,7 @@ private:
     QWidget *createRecordingTab(const Settings &settings);
     QWidget *createUploadTab(const Settings &settings);
     QWidget *createShortcutsTab(const QList<QAction *> &shortcuts);
+    QWidget *createAboutTab();
     // A line edit with a button that picks a folder.
     QWidget *createFolderField(QLineEdit *edit, const QString &title);
     // `field`'s line edit, holding `pattern`, with a menu that inserts the placeholders its target takes; and the row
