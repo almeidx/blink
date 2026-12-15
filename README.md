@@ -2,6 +2,12 @@
 
 Fast, native screenshot and screen recording tool for KDE Plasma, inspired by ShareX.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshot-light.png">
+  <img src="assets/screenshot-light.png" alt="Blink's region capture: an area being selected over a desktop with drawings on it" width="960">
+</picture>
+
 ## Features
 
 - **Region capture**: freezes the screens; drag an area or click a window.
@@ -13,6 +19,12 @@ Fast, native screenshot and screen recording tool for KDE Plasma, inspired by Sh
 - **Library** of saved screenshots and recordings, grouped by day, month or year.
 - **S3 upload** to any S3-compatible storage, with the link copied to the clipboard.
 - **Custom file and upload paths** with date, time and random placeholders.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/library-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/library-light.png">
+  <img src="assets/library-light.png" alt="Blink's library of saved screenshots and recordings, grouped by day" width="1000">
+</picture>
 
 ## Install
 
