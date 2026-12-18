@@ -44,17 +44,18 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-  # One package per supported Fedora release: each links that release's FFmpeg sonames, so it won't install on another.
-  fedora:
-    name: Fedora ${{ matrix.fedora }}
-    strategy:
-      matrix:
-        fedora: [45]
+  # Built on the oldest release it supports. The package links that release's FFmpeg sonames, so it only installs where
+  # FFmpeg has the same major version.
+  rpm:
+    name: RPM
     runs-on: ubuntu-latest
-    container: fedora:${{ matrix.fedora }}
+    container: almalinux:10
     steps:
+      # KDE Frameworks, LayerShellQt and FFmpeg are in EPEL; the development packages of Qt and PipeWire are in CRB.
       - name: Install rpm-build
-        run: dnf -y install rpm-build 'dnf-command(builddep)'
+        run: |
+          dnf -y install epel-release rpm-build 'dnf-command(builddep)'
+          dnf config-manager --set-enabled crb
 
       - uses: actions/checkout@v7
         with:
@@ -75,6 +76,43 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: blink-fedora-${{ matrix.fedora }}
+          name: blink-rpm
+          path: dist/*
+          if-no-files-found: error
+
+  # Ubuntu 26.04 is the oldest Debian or Ubuntu release with Qt 6.10 and LayerShellQt 6.6.
+  deb:
+    name: Debian
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+    steps:
+      # file and dpkg-dev are for CPack, which lists the libraries the binaries link as dependencies.
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates cmake ninja-build g++ pkg-config file dpkg-dev \
+            qt6-base-dev qt6-base-private-dev qt6-wayland-dev libkf6globalaccel-dev libkf6guiaddons-dev \
+            libkf6itemviews-dev liblayershellqtinterface-dev libwayland-dev libpipewire-0.3-dev libavcodec-dev \
+            libavformat-dev libavfilter-dev libavutil-dev libswscale-dev zlib1g-dev
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Build package
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build build
+          cd build && cpack -G DEB
+
+      - name: Collect package
+        run: |
+          mkdir -p dist
+          cp build/blink-capture_*.deb dist/
+          ls -la dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: blink-deb
           path: dist/*
           if-no-files-found: error
