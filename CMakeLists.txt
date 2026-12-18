@@ -26,8 +26,6 @@ find_package(KF6GuiAddons 6.0 REQUIRED)
 find_package(KF6ItemViews 6.0 REQUIRED)
 # 6.6 added Window::setScreen, which recording.cpp and regionselector.cpp use to pin layer surfaces to a screen.
 find_package(LayerShellQt 6.6 REQUIRED)
-# 1.21 added the PipeWire object serial to zkde_screencast_stream_unstable_v1.
-find_package(PlasmaWaylandProtocols 1.21 REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(Threads REQUIRED)
 find_package(PkgConfig REQUIRED)
@@ -94,7 +92,9 @@ target_include_directories(blink PRIVATE shared)
 if(QT_KNOWN_POLICY_QTP0006) # Qt 6.12+: keep the generated protocol symbols internal
     qt_policy(SET QTP0006 NEW)
 endif()
-qt6_generate_wayland_protocol_client_sources(blink FILES ${PLASMA_WAYLAND_PROTOCOLS_DIR}/zkde-screencast-unstable-v1.xml)
+# From plasma-wayland-protocols 1.21, which added the PipeWire object serial to zkde_screencast_stream_unstable_v1.
+# Kept here because Ubuntu 26.04 ships 1.20.
+qt6_generate_wayland_protocol_client_sources(blink FILES ${CMAKE_CURRENT_SOURCE_DIR}/protocols/zkde-screencast-unstable-v1.xml)
 qt_add_resources(blink resources PREFIX / BASE data FILES data/windowlist.js data/icons/hicolor/scalable/apps/blink.svg)
 target_link_libraries(blink PRIVATE
     Qt6::Widgets Qt6::DBus Qt6::Network Qt6::WaylandClient
@@ -124,3 +124,18 @@ install(TARGETS blink-recorder RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/b
 configure_file(data/blink.desktop.in blink.desktop @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/blink.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(DIRECTORY data/icons/hicolor/ DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor)
+
+# The Debian package: cpack -G DEB in a build configured with -DCMAKE_INSTALL_PREFIX=/usr. The Arch and RPM packages
+# are packaging/PKGBUILD and packaging/blink-capture.spec.
+set(CPACK_PACKAGE_NAME blink-capture)
+set(CPACK_PACKAGE_CONTACT "almeidx <github@almeidx.dev>")
+# '~' sorts a prerelease before its release, as in the RPM.
+string(REPLACE "-" "~" CPACK_DEBIAN_PACKAGE_VERSION "${BLINK_VERSION}")
+set(CPACK_DEBIAN_PACKAGE_RELEASE 1)
+set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/almeidx/blink")
+set(CPACK_DEBIAN_PACKAGE_SECTION graphics)
+# dpkg-shlibdeps adds the libraries.
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "hicolor-icon-theme")
+include(CPack)

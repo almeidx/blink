@@ -28,7 +28,7 @@ Fast, native screenshot and screen recording tool for KDE Plasma, inspired by Sh
 
 ## Install
 
-On Arch Linux and Fedora, Blink comes from a package repository and updates with the rest of the system.
+On Arch Linux, RHEL 10 and Ubuntu 26.04, Blink comes from a package repository and updates with the rest of the system.
 
 ```sh
 # Arch
@@ -39,21 +39,30 @@ sudo pacman -Sy blink-capture
 ```
 
 ```sh
-# Fedora
-sudo tee /etc/yum.repos.d/almeidx.repo << 'EOF'
-[almeidx]
+# RHEL 10, AlmaLinux 10, Rocky Linux 10, with EPEL enabled
+sudo tee /etc/yum.repos.d/almeidx-rpm.repo << 'EOF'
+[almeidx-rpm]
 name=almeidx
-baseurl=https://pkgs.almeidx.dev/fedora/$releasever/$basearch
+baseurl=https://pkgs.almeidx.dev/rpm/$basearch
 gpgcheck=1
 repo_gpgcheck=1
 gpgkey=https://pkgs.almeidx.dev/key.asc
-skip_if_unavailable=1
 EOF
 sudo dnf install blink-capture
 ```
 
-The Fedora package is for Fedora 45. GPU encoding there needs the
-[RPM Fusion hardware codecs](https://rpmfusion.org/Howto/Multimedia#Hardware_Accelerated_Codec).
+```sh
+# Ubuntu 26.04
+sudo install -d /etc/apt/keyrings
+sudo curl -fsSL https://pkgs.almeidx.dev/key.asc -o /etc/apt/keyrings/almeidx.asc
+echo "deb [signed-by=/etc/apt/keyrings/almeidx.asc] https://pkgs.almeidx.dev/apt stable main" |
+  sudo tee /etc/apt/sources.list.d/almeidx.list
+sudo apt update && sudo apt install blink-capture
+```
+
+Arch is the main target. The RPM is built on AlmaLinux 10, where KDE Frameworks, LayerShellQt and FFmpeg come from
+[EPEL](https://docs.fedoraproject.org/en-US/epel/), and the Debian package on Ubuntu 26.04. Both get less testing, and
+each installs only where FFmpeg has the major version it was built with.
 
 ## Usage
 
@@ -83,18 +92,26 @@ picks the colour. Right click a drawing to remove it.
 
 ## Build from source
 
-Requires Qt 6.10+, KDE Frameworks 6, LayerShellQt 6.6+, plasma-wayland-protocols, PipeWire 1.0+, FFmpeg 7.1+, CMake
-and a C++23 compiler.
+Requires Qt 6.10+, KDE Frameworks 6, LayerShellQt 6.6+, PipeWire 1.0+, FFmpeg 7.1+, CMake and a C++23 compiler.
 
 ```sh
 # Arch
 cd packaging && makepkg -sfi
 
-# Fedora
-sudo dnf install rpm-build
+# RHEL 10, with the CRB and EPEL repositories enabled
+sudo dnf install rpm-build 'dnf-command(builddep)'
 sudo dnf builddep packaging/blink-capture.spec
 rpmbuild -bb --build-in-place --define "_topdir $PWD/rpmbuild" packaging/blink-capture.spec
 sudo dnf install ./rpmbuild/RPMS/*/blink-capture-[0-9]*.rpm
+
+# Ubuntu 26.04
+sudo apt install cmake ninja-build g++ pkg-config file dpkg-dev qt6-base-dev qt6-base-private-dev qt6-wayland-dev \
+  libkf6globalaccel-dev libkf6guiaddons-dev libkf6itemviews-dev liblayershellqtinterface-dev libwayland-dev \
+  libpipewire-0.3-dev libavcodec-dev libavformat-dev libavfilter-dev libavutil-dev libswscale-dev zlib1g-dev
+cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build
+(cd build && cpack -G DEB)
+sudo apt install ./build/blink-capture_*.deb
 ```
 
 ## License
